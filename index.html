@@ -1,220 +1,748 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bestellung - Jugendfeuerwehr</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 15px;
-      text-align: center;
-    }
-    h1 {
-      color: #333;
-    }
-    .product-button {
-      display: inline-block;
-      margin: 10px;
-      padding: 10px 20px;
-      font-size: 18px;
-      background-color: #4CAF50;
-      color: white;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    .product-button:hover {
-      background-color: #45a049;
-    }
-    .remove-button {
-      margin-left: 10px;
-      padding: 3px 8px;
-      font-size: 12px;
-      background-color: #f44336;
-      color: white;
-      border: none;
-      border-radius: 3px;
-      cursor: pointer;
-      vertical-align: middle;
-    }
-    .remove-button:hover {
-      background-color: #d32f2f;
-    }
-    #order-summary {
-      margin-top: 20px;
-      font-size: 18px;
-    }
-    #order-list {
-      list-style-type: none; /* Entfernt Aufzählungszeichen */
-      padding: 0;
-      margin: 0 auto; /* Zentriert die Liste */
-      display: inline-block; /* Verhindert, dass die Liste die gesamte Breite einnimmt */
-      text-align: left; /* Inhalt der Liste bleibt linksbündig */
-    }
-    #order-list li {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 5px 0;
-    }
-    #total, #change {
-      font-size: 24px;
-      font-weight: bold;
-      margin-top: 10px;
-    }
-    .input-field {
-      margin-top: 20px;
-    }
-    .reset-button {
-      margin-top: 20px;
-      padding: 10px 20px;
-      font-size: 16px;
-      background-color: #f44336;
-      color: white;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    .reset-button:hover {
-      background-color: #d32f2f;
-    }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Vereinsstand – Weihnachtsmarkt (Kasse)</title>
+
+<style>
+  /* -------------- Design / Theme / Layout -------------- */
+  :root{
+    --blue: rgb(0,61,166);
+    --red: rgb(230,5,45);
+    --bg-light: #f4f6fa;
+    --bg-dark: #0f1318;
+    --card-light: #fff;
+    --card-dark: #161a20;
+    --text-light: #111;
+    --text-dark: #f2f4f8;
+    --radius: 10px;
+    --shadow: 0 6px 18px rgba(0,0,0,0.12);
+    --min-card: 105px; /* adjustable by admin slider */
+    font-family: Arial, sans-serif;
+    font-size: clamp(14px, 1.7vw, 18px);
+  }
+
+  [data-theme="light"]{
+    --bg: var(--bg-light);
+    --card: var(--card-light);
+    --text: var(--text-light);
+  }
+  [data-theme="dark"]{
+    --bg: var(--bg-dark);
+    --card: var(--card-dark);
+    --text: var(--text-dark);
+  }
+
+  html,body{height:100%; margin:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    padding:12px;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    user-select:none;
+  }
+
+  header{display:flex; align-items:center; justify-content:center; gap:12px; position:relative;}
+  h1{margin:6px 0; color:var(--blue); text-align:center; font-size:1.25em;}
+
+  /* top buttons */
+  .top-btn{
+    position:fixed; top:10px; width:40px; height:40px;
+    border-radius:50%; border:none; color:white; font-size:1.05em;
+    display:flex; align-items:center; justify-content:center; z-index:60;
+    box-shadow: var(--shadow);
+  }
+  #theme-btn{ right:58px; background:var(--blue); }
+  #admin-btn{ right:10px; background:var(--red); }
+
+  /* categories */
+  #categories{ margin-top:18px; display:flex; flex-direction:column; gap:10px; max-width:1400px; margin-left:auto; margin-right:auto; }
+
+  .category{
+    background:var(--card); border-radius:var(--radius); padding:8px;
+    box-shadow:var(--shadow); transition:transform .15s;
+  }
+  .category:hover{ transform:translateY(-2px); }
+
+  .category-header{
+    display:flex; justify-content:space-between; align-items:center;
+    cursor:pointer; gap:8px; padding:4px 2px;
+    font-weight:700; color:var(--blue);
+  }
+  .cat-title{ display:flex; gap:8px; align-items:center; }
+
+  .category-grid{
+    margin-top:8px;
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--min-card), 1fr));
+    gap:8px;
+  }
+
+  .card{
+    background:linear-gradient(180deg, var(--card), rgba(0,0,0,0.02));
+    border-radius:10px; padding:8px; text-align:center;
+    cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.06);
+    display:flex; flex-direction:column; gap:6px; justify-content:center; min-height:72px;
+    transition:transform .12s ease, box-shadow .12s;
+    font-size:0.95em;
+  }
+  .card:active{ transform:scale(.98); }
+  .card .icon{ font-size:1.35em; display:block; }
+  .card .price{ color:var(--blue); font-weight:700; }
+
+  /* order list */
+  #order-area{ max-width:1100px; margin:14px auto; display:flex; gap:12px; flex-direction:column; }
+  #order-list{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:6px; }
+  #order-list li{
+    background:var(--card); padding:8px; border-radius:10px; display:flex; justify-content:space-between; align-items:center;
+    gap:8px; box-shadow: var(--shadow);
+  }
+  .line-left{ display:flex; gap:10px; align-items:center; }
+  .small-meta{ font-size:0.85em; color: #666; }
+
+  .remove-button{
+    background:var(--red); color:white; border:none; padding:6px 8px; border-radius:8px; cursor:pointer; font-weight:700;
+  }
+
+  /* inputs/buttons */
+  .controls{ display:flex; gap:8px; align-items:center; justify-content:center; margin-top:8px; flex-wrap:wrap; }
+  .btn{
+    background:var(--blue); color:white; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:700;
+  }
+  .btn.secondary{ background: #666; }
+
+  input[type=number], input[type=text], select {
+    padding:8px; border-radius:8px; border:1px solid #aaa; font-size:1em;
+  }
+
+  /* modal admin */
+  .modal{ display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); align-items:center; justify-content:center; z-index:80; }
+  .modal.open{ display:flex; }
+  .modal-card{ width:94vw; max-width:900px; max-height:86vh; overflow:auto; background:var(--card); border-radius:12px; padding:14px; box-shadow:var(--shadow); }
+  .tabs{ display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .tab{ padding:8px 12px; border-radius:8px; cursor:pointer; background:linear-gradient(90deg, rgba(0,0,0,0.03), transparent); }
+  .tab.active{ background:linear-gradient(90deg,var(--blue),var(--red)); color:white; }
+
+  table{ width:100%; border-collapse:collapse; margin-top:8px; }
+  th,td{ padding:6px 8px; border-bottom:1px solid rgba(0,0,0,0.06); text-align:left; font-size:0.95em; }
+  .input-inline{ width:100%; padding:6px; border-radius:6px; border:1px solid #999; }
+
+  footer{ text-align:center; margin-top:16px; color:#666; font-size:0.9em; }
+  @media (max-width:720px){
+    .category-grid{ grid-template-columns: repeat(auto-fill, minmax(calc(var(--min-card) - 20px),1fr)); }
+    .modal-card{ width:98vw; padding:10px; }
+  }
+</style>
 </head>
+
 <body>
-  <h1>Jugendfeuerwehr Leutkirch - Quietscheentenrennen</h1>
-  <div id="products"></div>
+  <!-- TOP -->
+  <button id="theme-btn" class="top-btn" title="Theme umschalten" onclick="toggleTheme()">🌓</button>
+  <button id="admin-btn" class="top-btn" title="Admin" onclick="openAdminDialog()">🔧</button>
 
-  <h2>Pfandrückgabe</h2>
-  <div id="bottle-returns"></div>
+  <header><h1>Jugendfeuerwehr Leutkirch – Kasse</h1></header>
 
-  <div id="order-summary">
-    <p>Bestellung:</p>
+  <!-- Categories container -->
+  <div id="categories" aria-live="polite"></div>
+
+  <!-- Order area -->
+  <div id="order-area">
     <ul id="order-list"></ul>
-    <p id="total">Gesamt: 0,00 €</p>
+    <div style="display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+      <div>
+        <p id="total" style="margin:0; font-weight:700;">Gesamt: 0,00 €</p>
+        <p id="summary-meta" style="margin:0; color:#666; font-size:0.9em;">0 Positionen</p>
+      </div>
 
-    <div class="input-field">
-      <label>Erhaltener Betrag (€): </label>
-      <input type="number" id="received-amount" value="0" min="0" oninput="calculateChange()" />
+      <div style="text-align:right;">
+        <label style="font-weight:700">Erhalten (€)</label><br>
+        <input id="received-amount" type="number" min="0" value="0" oninput="calcChange()" />
+        <p id="change" style="margin:4px 0 0 0; font-weight:700;">Rückgeld: 0,00 €</p>
+      </div>
     </div>
-    <p id="change">Rückgeld: 0,00 €</p>
 
-    <button class="reset-button" onclick="resetOrder()">Bestellung zurücksetzen</button>
+    <div class="controls">
+      <button class="btn" onclick="resetOrder()">❌ Bestellung zurücksetzen</button>
+      <button class="btn secondary" onclick="saveData(); alert('Einstellungen gespeichert');">Speichern (Local)</button>
+      <button class="btn secondary" onclick="loadDefaults()">Standard laden</button>
+    </div>
   </div>
 
-  <script>
-	let general_deposit = 0.50;
-    // Produktliste mit Preisen und Pfand
-    const products = [
-      { name: "Steak", price: 5.00, deposit: 0.00 },
-      { name: "Rote Wurst", price: 4.00, deposit: 0.00 },
-      { name: "Käsewecken", price: 3.00, deposit: 0.00 },
-      { name: "Spezi", price: 2.50, deposit: 0.50 },
-      { name: "Apfelschorle", price: 2.50, deposit: 0.50 },
-	  { name: "Wasser", price: 2.00, deposit: 0.50 },
-	  { name: "Bier", price: 3.00, deposit: 0.50 }
-    ];
+  <footer>Jugendfeuerwehr Leutkirch</footer>
 
-    let order = {};
-    let returnedBottles = 0;
+  <!-- ADMIN MODAL -->
+  <div id="admin-modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card">
+      <div id="admin-login" style="display:block;">
+        <h2 style="margin-top:0">Admin Login</h2>
+        <p>Passwort eingeben:</p>
+        <input id="admin-pass" type="password" placeholder="Passwort" />
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <button class="btn" onclick="adminCheck()">Login</button>
+          <button class="btn secondary" onclick="closeAdminDialog()">Abbrechen</button>
+        </div>
+      </div>
 
-    // Produkte dynamisch anzeigen
-    const productContainer = document.getElementById("products");
-    products.forEach((product, index) => {
-      const button = document.createElement("button");
-      button.textContent = `${product.name} - ${product.price.toFixed(2)} €`;
-      button.className = "product-button";
-      button.onclick = () => addToOrder(index);
-      productContainer.appendChild(button);
+      <div id="admin-area" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="margin:0">Admin – Verwaltung</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <label style="font-size:0.9em">Grid Min-Card:
+              <input id="grid-size" type="range" min="80" max="220" value="105" oninput="updateGridSize(this.value)" />
+            </label>
+            <button class="btn" onclick="closeAdminDialog()">Fertig</button>
+          </div>
+        </div>
+
+        <div class="tabs" id="admin-tabs">
+          <div class="tab active" data-tab="products" onclick="switchAdminTab('products')">Produkte</div>
+          <div class="tab" data-tab="pfand" onclick="switchAdminTab('pfand')">Pfandtypen</div>
+          <div class="tab" data-tab="cats" onclick="switchAdminTab('cats')">Kategorien</div>
+        </div>
+
+        <!-- PRODUCTS TAB -->
+        <div id="tab-products" class="tab-content">
+          <h3>Produkte verwalten</h3>
+
+          <table id="products-table">
+            <thead><tr><th>Name</th><th>Preis (€)</th><th>Pfand</th><th>Kategorie</th><th>Icon</th><th>Aktionen</th></tr></thead>
+            <tbody></tbody>
+          </table>
+
+          <h4>Neues Produkt hinzufügen</h4>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="new-prod-name" class="input-inline" placeholder="Name" />
+            <input id="new-prod-price" type="number" class="input-inline" placeholder="Preis" step="0.01" />
+            <select id="new-prod-pfand" class="input-inline"></select>
+            <select id="new-prod-cat" class="input-inline"></select>
+            <input id="new-prod-icon" class="input-inline" placeholder="Icon (Emoji z.B. ☕)" />
+            <button class="btn" onclick="addProduct()">Hinzufügen</button>
+          </div>
+        </div>
+
+        <!-- PFAND TAB -->
+        <div id="tab-pfand" class="tab-content" style="display:none;">
+          <h3>Pfandtypen</h3>
+          <table id="pfand-table"><thead><tr><th>Name</th><th>Betrag (€)</th><th>Aktionen</th></tr></thead><tbody></tbody></table>
+
+          <h4>Neuen Pfandtyp anlegen</h4>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="new-pfand-name" class="input-inline" placeholder="Name (z.B. Tasse)" />
+            <input id="new-pfand-value" type="number" step="0.01" class="input-inline" placeholder="Betrag" />
+            <button class="btn" onclick="addPfand()">Hinzufügen</button>
+          </div>
+        </div>
+
+        <!-- CATEGORIES TAB -->
+        <div id="tab-cats" class="tab-content" style="display:none;">
+          <h3>Kategorien</h3>
+          <table id="cats-table"><thead><tr><th>Name</th><th>Aktionen</th></tr></thead><tbody></tbody></table>
+
+          <h4>Neue Kategorie</h4>
+          <div style="display:flex; gap:8px; align-items:center; margin-top:8px;">
+            <input id="new-cat-name" class="input-inline" placeholder="Name (z.B. Heißgetränke)" />
+            <button class="btn" onclick="addCategory()">Hinzufügen</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn secondary" onclick="saveData()">Speichern</button>
+          <button class="btn" onclick="closeAdminDialog()">Fertig</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ================= INITIAL / DEFAULT DATA ================= */
+const ADMIN_PW = "1121";
+const STORAGE_KEY = "verein_kasse_v2";
+
+/* default dataset */
+const DEFAULT = {
+  pfand: [
+    { name: "Tasse", value: 3.00 },
+    { name: "Flasche", value: 2.00 }
+  ],
+  products: [
+    { name: "Glühwein", price: 3.50, pfand: "Tasse", cat: "Getränke", icon: "☕" },
+    { name: "Teepunsch", price: 2.50, pfand: "Tasse", cat: "Getränke", icon: "☕" },
+	{ name: "Bier", price: 3.50, pfand: "Flasche", cat: "Getränke", icon: "🥤" },
+    { name: "Crepe Zimt-Zucker", price: 3.50, pfand: null, cat: "Speisen", icon: "🍽" },
+    { name: "Crepe Nutella", price: 4.00, pfand: null, cat: "Speisen", icon: "🍽" },
+    { name: "Crepe Speck-Käse", price: 4.50, pfand: null, cat: "Speisen", icon: "🍽" }
+  ],
+  categories: ["Speisen", "Getränke"],
+  settings: {
+    minCard: 105
+  }
+};
+
+let DATA = loadData() || DEFAULT;
+
+/* order state */
+let order = {};     // name -> {name, price, pfand, cat, icon, qty}
+let returnsCount = {}; // pfandName -> count
+
+/* ============== UTIL ============== */
+function saveData(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA));
+  render(); // refresh UI to reflect possible structural changes
+}
+function loadData(){
+  try{
+    const s = localStorage.getItem(STORAGE_KEY);
+    return s ? JSON.parse(s) : null;
+  }catch(e){ return null; }
+}
+function loadDefaults(){
+  if(confirm("Standard-Daten laden? (Überschreibt gespeicherte Einstellungen)")){
+    DATA = JSON.parse(JSON.stringify(DEFAULT));
+    saveData();
+    alert("Standarddaten geladen.");
+  }
+}
+
+/* ============== THEME ============== */
+function toggleTheme(){
+  const html = document.documentElement;
+  html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+}
+document.documentElement.dataset.theme = "light";
+
+/* ============== RENDER CATEGORIES & PRODUCTS ============== */
+function render(){
+  // update grid size CSS var
+  document.documentElement.style.setProperty('--min-card', DATA.settings.minCard + 'px');
+
+  const categories = Array.from(new Set(DATA.products.map(p => p.cat).concat(DATA.categories)));
+  const container = document.getElementById("categories");
+  container.innerHTML = "";
+
+  categories.forEach(catName => {
+    // category card
+    const cat = document.createElement("div");
+    cat.className = "category";
+    cat.innerHTML = `
+      <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="cat-title">${catName}</div>
+        <div class="cat-actions" style="font-size:0.9em; color:#666"></div>
+      </div>
+      <div class="category-grid"></div>
+    `;
+    const grid = cat.querySelector(".category-grid");
+
+    // products for this category
+    DATA.products.filter(p => p.cat === catName).forEach(p => {
+      const card = document.createElement("div");
+      card.className = "card";
+      const pfandText = p.pfand ? `+${getPfandValue(p.pfand).toFixed(2)} € Pfand` : "";
+      card.innerHTML = `
+        <span class="icon">${p.icon || "🍴"}</span>
+        <div style="font-weight:700">${p.name}</div>
+        <div class="price">${p.price.toFixed(2)} €</div>
+        <div class="small-meta">${pfandText}</div>
+      `;
+      card.onclick = () => addProductToOrder(p.name);
+      grid.appendChild(card);
     });
 
-    // Flaschenrückgabe-Buttons hinzufügen
-    const bottleReturnsContainer = document.getElementById("bottle-returns");
-    const bottleButton = document.createElement("button");
-    bottleButton.textContent = `Flasche zurückgeben - ${general_deposit.toFixed(2)} € Gutschrift`;
-    bottleButton.className = "product-button";
-    bottleButton.onclick = () => returnBottle();
-    bottleReturnsContainer.appendChild(bottleButton);
+    // append category element
+    container.appendChild(cat);
+  });
 
-    // Funktion: Produkt zur Bestellung hinzufügen
-    function addToOrder(index) {
-      const product = products[index];
-      if (order[product.name]) {
-        order[product.name].quantity++;
-      } else {
-        order[product.name] = { ...product, quantity: 1 };
-      }
-      updateOrderSummary();
-    }
+  // ensure there's a Pfandrückgabe category with buttons (separate)
+  // create separate collapsible if not already
+  // We manage Pfand under its own category name 'Pfandrückgabe'
+  const existingPfandCat = Array.from(container.querySelectorAll(".category .cat-title")).some(el => el.textContent.trim() === "Pfandrückgabe");
+  if(!existingPfandCat){
+    const pfDiv=document.createElement("div");
+    pfDiv.className="category open";
+    pfDiv.innerHTML=`
+      <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="cat-title">Pfandrückgabe</div>
+        <div class="cat-actions" style="font-size:0.9em; color:#666"></div>
+      </div>
+      <div class="category-grid"></div>
+    `;
+    const grid=pfDiv.querySelector(".category-grid");
+    DATA.pfand.forEach(p=>{
+      const card=document.createElement("div");
+      card.className="card";
+      card.innerHTML=`<span class="icon">🔄</span><div style="font-weight:700">${p.name}</div><div class="price">+${p.value.toFixed(2)} €</div>`;
+      card.onclick = () => addReturn(p.name);
+      grid.appendChild(card);
+    });
+    container.appendChild(pfDiv);
+  }
 
-    // Funktion: Produkt aus Bestellung entfernen
-    function removeFromOrder(productName) {
-      if (order[productName]) {
-        order[productName].quantity--;
-        if (order[productName].quantity <= 0) {
-          delete order[productName];
-        }
-        updateOrderSummary();
-      }
-    }
+  updateOrderView();
+}
 
-    // Funktion: Flasche zurückgeben
-    function returnBottle() {
-      returnedBottles++;
-      updateOrderSummary();
-    }
+/* ============== ORDER LOGIC ============== */
+function addProductToOrder(name){
+  const p = DATA.products.find(x => x.name === name);
+  if(!p) return;
+  if(!order[name]) order[name] = {...p, qty:0};
+  order[name].qty++;
+  updateOrderView();
+}
 
-    // Funktion: Bestellung aktualisieren
-    function updateOrderSummary() {
-      const orderList = document.getElementById("order-list");
-      const totalElement = document.getElementById("total");
-      orderList.innerHTML = ""; // Liste zurücksetzen
-      let total = 0;
+function removeOneFromOrder(name){
+  if(!order[name]) return;
+  order[name].qty--;
+  if(order[name].qty <= 0) delete order[name];
+  updateOrderView();
+}
 
-      for (const [name, item] of Object.entries(order)) {
-        const depositInfo = item.deposit > 0 ? ` (+ ${item.deposit.toFixed(2)} € Pfand)` : "";
-        const listItem = document.createElement("li");
-        listItem.innerHTML = `<span>${item.quantity}x ${name} - ${(item.price * item.quantity).toFixed(2)} €${depositInfo}</span>`;
-        
-        // Entfernen-Button hinzufügen
-        const removeButton = document.createElement("button");
-        removeButton.textContent = "Entfernen";
-        removeButton.className = "remove-button";
-        removeButton.onclick = () => removeFromOrder(name);
-        listItem.appendChild(removeButton);
+function addReturn(pfName){
+  returnsCount[pfName] = (returnsCount[pfName] || 0) + 1;
+  updateOrderView();
+}
+function removeReturn(pfName){
+  if(!returnsCount[pfName]) return;
+  returnsCount[pfName]--;
+  if(returnsCount[pfName] <= 0) delete returnsCount[pfName];
+  updateOrderView();
+}
 
-        orderList.appendChild(listItem);
-        total += item.price * item.quantity + item.deposit * item.quantity;
-      }
+function updateOrderView(){
+  const list = document.getElementById("order-list");
+  list.innerHTML = "";
+  let total = 0;
+  let items = 0;
 
-      // Flaschenrückgabe abziehen
-      const depositRefund = returnedBottles * general_deposit;
-      if (returnedBottles > 0) {
-        const refundItem = document.createElement("li");
-        refundItem.innerHTML = `<span>-${returnedBottles}x Flaschenrückgabe - ${depositRefund.toFixed(2)} €</span>`;
-        orderList.appendChild(refundItem);
-        total -= depositRefund;
-      }
+  // products
+  Object.values(order).forEach(it => {
+    const pfVal = it.pfand ? getPfandValue(it.pfand) : 0;
+    const lineTotal = it.price * it.qty + pfVal * it.qty;
+    total += lineTotal;
+    items += it.qty;
 
-      totalElement.textContent = `Gesamt: ${total.toFixed(2)} €`;
-      calculateChange();
-    }
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <div class="line-left">
+        <div style="font-weight:700">${it.qty}× ${it.name}</div>
+        <div class="small-meta">${it.price.toFixed(2)} € ${pfVal>0? `+ ${pfVal.toFixed(2)} € Pfand`: ''}</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <div style="font-weight:700">${lineTotal.toFixed(2)} €</div>
+      </div>
+    `;
+    // remove button (one unit)
+    const rmBtn = document.createElement("button");
+    rmBtn.className = "remove-button";
+    rmBtn.textContent = "✖";
+    rmBtn.title = "1 entfernen";
+    rmBtn.onclick = () => removeOneFromOrder(it.name);
+    li.querySelector("div:last-child").appendChild(rmBtn);
 
-    // Funktion: Rückgeld berechnen
-    function calculateChange() {
-      const receivedAmount = parseFloat(document.getElementById("received-amount").value) || 0;
-      const total = parseFloat(document.getElementById("total").textContent.replace(/[^0-9.,-]+/g, "").replace(",", ".")) || 0;
-      const change = Math.max(0, receivedAmount - total);
-      document.getElementById("change").textContent = `Rückgeld: ${change.toFixed(2)} €`;
-    }
+    list.appendChild(li);
+  });
 
-    // Funktion: Bestellung zurücksetzen
-    function resetOrder() {
-      order = {};
-      returnedBottles = 0;
-      document.getElementById("received-amount").value = 0;
-      updateOrderSummary();
-    }
-  </script>
+  // returns (subtract)
+  Object.entries(returnsCount).forEach(([name,cnt]) => {
+    const pf = getPfandValue(name);
+    const refund = pf * cnt;
+    total -= refund;
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <div class="line-left">
+        <div style="font-weight:700">-${cnt}× ${name} (Rückgabe)</div>
+        <div class="small-meta">-${pf.toFixed(2)} € pro Einheit</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <div style="font-weight:700">-${refund.toFixed(2)} €</div>
+      </div>
+    `;
+    const rm = document.createElement("button");
+    rm.className = "remove-button";
+    rm.textContent = "✖";
+    rm.title = "Rückgabe entfernen (eine Einheit)";
+    rm.onclick = () => removeReturn(name);
+    li.querySelector("div:last-child").appendChild(rm);
+
+    list.appendChild(li);
+  });
+
+  document.getElementById("total").innerText = "Gesamt: " + total.toFixed(2) + " €";
+  document.getElementById("summary-meta").innerText = items + " Positionen";
+  calcChange();
+}
+
+/* ============== CALCULATION ============== */
+function calcChange(){
+  const received = parseFloat(document.getElementById("received-amount").value) || 0;
+  const totalText = document.getElementById("total").innerText.replace(/[^\d.,-]/g,"");
+  const total = parseFloat(totalText.replace(",", ".")) || 0;
+  const change = Math.max(0, received - total);
+  document.getElementById("change").innerText = "Rückgeld: " + change.toFixed(2) + " €";
+}
+
+function resetOrder(){
+  if(!confirm("Wirklich Bestellung zurücksetzen?")) return;
+  order = {};
+  returnsCount = {};
+  document.getElementById("received-amount").value = 0;
+  updateOrderView();
+}
+
+/* ============== PFAND HELPERS ============== */
+function getPfandValue(name){
+  const p = DATA.pfand.find(x => x.name === name);
+  return p ? Number(p.value) : 0;
+}
+
+/* ============== ADMIN DIALOG & UX ============== */
+let adminOpen = false;
+function openAdminDialog(){
+  document.getElementById("admin-modal").classList.add("open");
+  document.getElementById("admin-login").style.display = "block";
+  document.getElementById("admin-area").style.display = "none";
+  document.getElementById("admin-modal").setAttribute("aria-hidden", "false");
+}
+function closeAdminDialog(){
+  document.getElementById("admin-modal").classList.remove("open");
+  document.getElementById("admin-modal").setAttribute("aria-hidden", "true");
+  document.getElementById("admin-pass").value = "";
+}
+
+/* admin login check */
+function adminCheck(){
+  const v = document.getElementById("admin-pass").value;
+  if(v === ADMIN_PW){
+    enterAdminArea();
+  }else{
+    alert("Falsches Passwort.");
+  }
+}
+
+/* show admin area */
+function enterAdminArea(){
+  document.getElementById("admin-login").style.display = "none";
+  document.getElementById("admin-area").style.display = "block";
+  populateAdmin();
+}
+
+/* update grid size from slider */
+function updateGridSize(val){
+  DATA.settings.minCard = Number(val);
+  document.documentElement.style.setProperty('--min-card', DATA.settings.minCard + 'px');
+}
+
+/* admin tab switching */
+function switchAdminTab(tab){
+  document.querySelectorAll("#admin-tabs .tab").forEach(t => t.classList.toggle("active", t.dataset.tab===tab));
+  document.querySelectorAll(".tab-content").forEach(c => c.style.display = c.id === "tab-" + tab ? "block" : "none");
+}
+
+/* populate admin UI (tables/selects) */
+function populateAdmin(){
+  // grid slider
+  document.getElementById("grid-size").value = DATA.settings.minCard || 105;
+  updateGridSize(DATA.settings.minCard);
+
+  // pfand select options
+  function fillPfandSelect(selId){
+    const sel = document.getElementById(selId);
+    sel.innerHTML = "<option value=''>— kein Pfand —</option>";
+    DATA.pfand.forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p.name;
+      opt.textContent = `${p.name} (+${p.value.toFixed(2)} €)`;
+      sel.appendChild(opt);
+    });
+  }
+  fillPfandSelect("new-prod-pfand");
+
+  // category select
+  const catSel = document.getElementById("new-prod-cat");
+  catSel.innerHTML = "";
+  DATA.categories.forEach(c => {
+    const o=document.createElement("option"); o.value=c; o.textContent=c; catSel.appendChild(o);
+  });
+
+  // products table
+  const tbody = document.querySelector("#products-table tbody");
+  tbody.innerHTML = "";
+  DATA.products.forEach((p, idx) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><input class="input-inline" value="${escapeHtml(p.name)}" onchange="editProductField(${idx}, 'name', this.value)" /></td>
+      <td><input type="number" step="0.01" class="input-inline" value="${p.price}" onchange="editProductField(${idx}, 'price', this.value)" /></td>
+      <td>
+        <select class="input-inline" onchange="editProductField(${idx}, 'pfand', this.value)">
+          <option value="">— kein Pfand —</option>
+          ${DATA.pfand.map(pp => `<option value="${pp.name}" ${pp.name===p.pfand?'selected':''}>${pp.name} (+${pp.value.toFixed(2)} €)</option>`).join("")}
+        </select>
+      </td>
+      <td>
+        <select class="input-inline" onchange="editProductField(${idx}, 'cat', this.value)">
+          ${DATA.categories.map(c => `<option value="${c}" ${c===p.cat?'selected':''}>${c}</option>`).join("")}
+        </select>
+      </td>
+      <td><input class="input-inline" value="${escapeHtml(p.icon || '')}" onchange="editProductField(${idx}, 'icon', this.value)" /></td>
+      <td style="white-space:nowrap;">
+        <button class="btn secondary" onclick="deleteProduct(${idx})">Löschen</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // pfand table
+  const pfTbody = document.querySelector("#pfand-table tbody");
+  pfTbody.innerHTML = "";
+  DATA.pfand.forEach((p, idx) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><input class="input-inline" value="${escapeHtml(p.name)}" onchange="editPfandField(${idx}, 'name', this.value)" /></td>
+      <td><input type="number" step="0.01" class="input-inline" value="${p.value}" onchange="editPfandField(${idx}, 'value', this.value)" /></td>
+      <td><button class="btn secondary" onclick="deletePfand(${idx})">Löschen</button></td>
+    `;
+    pfTbody.appendChild(tr);
+  });
+
+  // categories table
+  const catTbody = document.querySelector("#cats-table tbody");
+  catTbody.innerHTML = "";
+  DATA.categories.forEach((c, idx) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><input class="input-inline" value="${escapeHtml(c)}" onchange="editCategory(${idx}, this.value)" /></td>
+      <td><button class="btn secondary" onclick="deleteCategory(${idx})">Löschen</button></td>
+    `;
+    catTbody.appendChild(tr);
+  });
+
+  // ensure selects are up-to-date as well
+  fillAddProductSelects();
+}
+
+/* small helper to populate selects used in add product form */
+function fillAddProductSelects(){
+  const pfSel = document.getElementById("new-prod-pfand");
+  pfSel.innerHTML = "<option value=''>— kein Pfand —</option>";
+  DATA.pfand.forEach(p => {
+    const opt=document.createElement("option"); opt.value=p.name; opt.textContent=`${p.name} (+${p.value.toFixed(2)} €)`; pfSel.appendChild(opt);
+  });
+  const catSel = document.getElementById("new-prod-cat"); catSel.innerHTML="";
+  DATA.categories.forEach(c => {
+    const opt=document.createElement("option"); opt.value=c; opt.textContent=c; catSel.appendChild(opt);
+  });
+}
+
+/* escape HTML */
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+/* ============== ADMIN ACTIONS (Products / Pfand / Cats) ============== */
+function addProduct(){
+  const name = document.getElementById("new-prod-name").value.trim();
+  const price = parseFloat(document.getElementById("new-prod-price").value) || 0;
+  const pfand = document.getElementById("new-prod-pfand").value || null;
+  const cat = document.getElementById("new-prod-cat").value || "Unkategorisiert";
+  const icon = document.getElementById("new-prod-icon").value.trim() || "🍴";
+  if(!name){ alert("Name erforderlich."); return; }
+  DATA.products.push({ name, price, pfand, cat, icon });
+  saveData(); populateAdmin(); render();
+  // clear inputs
+  document.getElementById("new-prod-name").value = "";
+  document.getElementById("new-prod-price").value = "";
+  document.getElementById("new-prod-icon").value = "";
+}
+
+function editProductField(idx, field, val){
+  if(field === 'price') DATA.products[idx][field] = parseFloat(val) || 0;
+  else DATA.products[idx][field] = val || (field === 'pfand' ? null : val);
+  saveData(); render();
+}
+
+function deleteProduct(idx){
+  if(!confirm("Produkt löschen?")) return;
+  DATA.products.splice(idx,1); saveData(); populateAdmin(); render();
+}
+
+/* Pfand */
+function addPfand(){
+  const n = document.getElementById("new-pfand-name").value.trim();
+  const v = parseFloat(document.getElementById("new-pfand-value").value);
+  if(!n || isNaN(v)){ alert("Name & Betrag erforderlich."); return; }
+  DATA.pfand.push({name:n, value: v});
+  saveData(); populateAdmin(); render();
+  document.getElementById("new-pfand-name").value=""; document.getElementById("new-pfand-value").value="";
+}
+function editPfandField(idx, field, val){
+  if(field === 'value') DATA.pfand[idx][field] = parseFloat(val) || 0;
+  else DATA.pfand[idx][field] = val;
+  saveData(); populateAdmin(); render();
+}
+function deletePfand(idx){
+  const name = DATA.pfand[idx].name;
+  // ensure not used by products? prompt
+  if(DATA.products.some(p=>p.pfand === name)){
+    if(!confirm("Dieser Pfandtyp wird von Produkten verwendet. Beim Löschen werden Produkte auf 'kein Pfand' gesetzt. Fortfahren?")) return;
+    DATA.products.forEach(p=>{ if(p.pfand===name) p.pfand = null; });
+  }
+  DATA.pfand.splice(idx,1);
+  saveData(); populateAdmin(); render();
+}
+
+/* Categories */
+function addCategory(){
+  const n = document.getElementById("new-cat-name").value.trim();
+  if(!n){ alert("Name erforderlich."); return; }
+  if(DATA.categories.includes(n)){ alert("Kategorie existiert bereits."); return; }
+  DATA.categories.push(n); saveData(); populateAdmin(); render();
+  document.getElementById("new-cat-name").value = "";
+}
+function editCategory(idx, val){
+  const old = DATA.categories[idx];
+  DATA.categories[idx] = val || old;
+  // also update products with old category? keep as-is
+  saveData(); populateAdmin(); render();
+}
+function deleteCategory(idx){
+  const name = DATA.categories[idx];
+  if(DATA.products.some(p=>p.cat === name)){
+    if(!confirm("Es gibt Produkte in dieser Kategorie. Löschen -> Produkte behalten aber Kategorie entfernt. Fortfahren?")) return;
+    DATA.products.forEach(p=>{ if(p.cat===name) p.cat = "Unkategorisiert"; });
+  }
+  DATA.categories.splice(idx,1); saveData(); populateAdmin(); render();
+}
+
+/* ============== EDIT HANDLERS ============== */
+function editProductInline(idx){ /* not used currently */ }
+
+/* ============== INIT ============== */
+render();
+
+/* Attach admin helpers to window for inline onclick calls */
+window.openAdminDialog = openAdminDialog;
+window.closeAdminDialog = closeAdminDialog;
+window.adminCheck = adminCheck;
+window.populateAdmin = populateAdmin;
+window.switchAdminTab = switchAdminTab;
+window.addProduct = addProduct;
+window.addPfand = addPfand;
+window.addCategory = addCategory;
+window.editProductField = editProductField;
+window.deleteProduct = deleteProduct;
+window.editPfandField = editPfandField;
+window.deletePfand = deletePfand;
+window.editCategory = editCategory;
+window.deleteCategory = deleteCategory;
+window.updateGridSize = updateGridSize;
+window.saveData = saveData;
+window.loadDefaults = loadDefaults;
+
+/* Expose small API for product adds from UI */
+window.addProductToOrder = addProductToOrder;
+window.addReturn = addReturn;
+
+/* keyboard: Esc closes admin modal */
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeAdminDialog();
+});
+</script>
 </body>
 </html>
