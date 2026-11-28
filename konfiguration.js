@@ -59,16 +59,15 @@ window.KASSE_KONFIG = {
 
       /* Pfandarten:  [Name, Betrag in €] */
       pfand: [
-        ['Tasse',   3.00],
-        ['Flasche', 2.00]
+        ['Tasse / Flasche',   3.00],
       ],
 
       /* Produkte:  [Name, Preis in €, Kategorie, Pfand ('' = kein Pfand), Icon]
          Kategorie und Pfand müssen genauso geschrieben sein wie oben. */
       produkte: [
-        ['Glühwein',          3.50, 'Getränke', 'Tasse',   '🍷'],
-        ['Teepunsch',         2.50, 'Getränke', 'Tasse',   '☕'],
-        ['Bier',              3.50, 'Getränke', 'Flasche', '🍺'],
+        ['Glühwein',          4.00, 'Getränke', 'Tasse / Flasche',   '🍷'],
+        ['Teepunsch',         3.00, 'Getränke', 'Tasse / Flasche',   '☕'],
+        ['Bier',              3.50, 'Getränke', 'Tasse / Flasche',   '🍺'],
         ['Crêpe Zimt-Zucker', 3.50, 'Speisen',  '',        '🥞'],
         ['Crêpe Nutella',     4.00, 'Speisen',  '',        '🥞'],
         ['Crêpe Speck-Käse',  4.50, 'Speisen',  '',        '🥞']
