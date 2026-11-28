@@ -2,9 +2,9 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#003da6">
-<title>Kasse Weihnachtsmarkt</title>
+<title>Kasse</title>
 <style>
 /* Layout: Sortiment als Kachelraster, Bestellung rechts (Tablet/Desktop) bzw. als ausklappbares Panel unten (Smartphone). */
 :root{
@@ -85,7 +85,10 @@ section{scroll-margin-top:64px; margin-bottom:16px}
 section h2{margin:6px 0 10px; font-size:1.05rem; color:var(--brand-text); display:flex; align-items:center; gap:10px}
 section h2::after{content:""; flex:1; height:2px; background:linear-gradient(90deg,var(--line),transparent)}
 .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(var(--tile),1fr)); gap:12px; padding:8px 8px 4px}
-.tile{position:relative; display:flex; min-width:0}
+.tile{position:relative; display:flex; flex-direction:column; gap:6px; min-width:0}
+.tile-np{min-height:40px; border-radius:12px; border:1.5px dashed var(--line); background:var(--surface); color:var(--muted); font-weight:700; font-size:.82rem; padding:4px 8px; display:flex; align-items:center; justify-content:center; gap:6px; line-height:1.15}
+.tile-np.has{border-style:solid; border-color:var(--brand); color:var(--brand-text)}
+.np-count{min-width:22px; height:22px; border-radius:11px; background:var(--red); color:#fff; font-size:.78rem; display:grid; place-items:center; padding:0 6px}
 .tile-main{
   flex:1; min-width:0; padding:14px 8px 10px; border-radius:var(--r); border:1.5px solid var(--line); background:var(--surface);
   box-shadow:var(--shadow); border-top:4px solid var(--brand);
@@ -117,12 +120,12 @@ section h2::after{content:""; flex:1; height:2px; background:linear-gradient(90d
 
 /* ===== Bestellung ===== */
 .order{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); display:flex; flex-direction:column; min-width:0; overflow:hidden}
-.order-bar{
-  display:none; width:100%; border:0; border-top:4px solid var(--red); background:var(--brand); color:var(--on-brand); text-align:left;
-  padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));
-  grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px; flex:none; min-height:72px;
-}
+.order-bar{display:none; background:var(--brand); color:var(--on-brand); border-top:4px solid var(--red); flex:none; min-height:72px; grid-template-columns:minmax(0,1fr) auto}
 .order-bar.payout{background:var(--pay-a)}
+.bar-toggle{border:0; background:transparent; color:inherit; text-align:left; display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px; min-width:0; padding:10px 8px 10px max(16px,env(safe-area-inset-left,0px))}
+.bar-clear{border:0; border-left:1px solid rgba(255,255,255,.35); background:rgba(0,0,0,.16); color:inherit; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:68px; padding:6px max(10px,env(safe-area-inset-right,0px)) 6px 10px; font-weight:800; font-size:.72rem}
+.bar-clear span{font-size:1.25rem; line-height:1}
+.bar-clear:disabled{opacity:.4}
 .b-left{display:flex; flex-direction:column; gap:1px; min-width:0; font-size:.85rem}
 .b-label{font-weight:800; text-transform:uppercase; letter-spacing:.06em; font-size:.75rem; opacity:.9}
 .b-info{overflow-wrap:anywhere}
@@ -138,7 +141,10 @@ section h2::after{content:""; flex:1; height:2px; background:linear-gradient(90d
 .hero::before{content:""; position:absolute; left:0; top:0; bottom:0; width:6px; background:var(--red)}
 .hero.payout{background:linear-gradient(135deg,var(--pay-a),var(--pay-b))}
 .hero.payout::before{background:#fff}
-.h-label{font-size:.8rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; opacity:.92}
+.h-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px}
+.hero-clear{flex:none; border:1.5px solid rgba(255,255,255,.55); background:rgba(255,255,255,.16); color:#fff; border-radius:999px; min-height:36px; padding:4px 12px; font-weight:800; font-size:.85rem}
+.hero-clear:disabled{opacity:.4}
+.h-label{min-width:0; font-size:.8rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; opacity:.92}
 .h-total{font-size:clamp(2.2rem,8vw,3rem); font-weight:900; line-height:1.1; margin:2px 0; overflow-wrap:anywhere}
 .h-sub{font-size:.85rem; opacity:.92}
 .lines{padding:0 12px; flex:1 1 auto !important; min-height:190px; overflow-y:auto}
@@ -162,10 +168,6 @@ section h2::after{content:""; flex:1; height:2px; background:linear-gradient(90d
 .input-eur{position:relative; margin-top:6px}
 .input-eur input{font-size:1.5rem; font-weight:800; padding-right:44px; text-align:right; min-height:54px}
 .input-eur span{position:absolute; right:14px; top:50%; transform:translateY(-50%); font-weight:800; color:var(--muted); font-size:1.2rem}
-.quick{display:grid; grid-template-columns:repeat(auto-fit,minmax(56px,1fr)); gap:6px; margin-top:8px}
-.quick button{min-height:44px; border-radius:10px; border:1.5px solid var(--line); background:var(--surface2); font-weight:800; padding:0 4px; white-space:nowrap}
-.quick button.exact{grid-column:1 / -1}
-.quick button:active{background:var(--brand); color:var(--on-brand)}
 .result{margin-top:10px; padding:12px 14px; border-radius:12px; display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:4px 12px}
 .r-label{font-weight:800; text-transform:uppercase; letter-spacing:.05em; font-size:.85rem}
 .r-val{font-size:2rem; font-weight:900; line-height:1.1}
@@ -188,8 +190,8 @@ section h2::after{content:""; flex:1; height:2px; background:linear-gradient(90d
 @media (max-width:799.98px){
   .hero{display:none}
   .order{
-    position:fixed; left:0; right:0; bottom:0; z-index:40; border-radius:20px 20px 0 0; border-bottom:0;
-    max-height:92dvh; padding-bottom:env(safe-area-inset-bottom,0px); box-shadow:0 -8px 30px rgba(0,0,0,.4);
+    position:fixed; left:0; right:0; bottom:var(--kb,0px); z-index:40; border-radius:20px 20px 0 0; border-bottom:0;
+    max-height:min(92dvh,calc(var(--vvh,100dvh) - 8px)); padding-bottom:env(safe-area-inset-bottom,0px); box-shadow:0 -8px 30px rgba(0,0,0,.4);
   }
   .order-bar{display:grid}
   .order:not(.open) .order-body{display:none}
@@ -235,6 +237,8 @@ th,td{padding:6px 4px; border-bottom:1px solid var(--line); text-align:left}
 td.r,th.r{text-align:right}
 .note{font-size:.85rem; color:var(--muted)}
 .row-btns{display:flex; gap:8px; flex-wrap:wrap}
+.switch{display:flex; gap:12px; align-items:flex-start; font-weight:600}
+.switch input{width:24px; height:24px; min-height:0; flex:none; margin:2px 0 0; accent-color:var(--brand)}
 .info-box{max-width:420px; margin:6vh auto 0}
 .info-box p{color:var(--muted)}
 .lock{background:var(--warn-bg); color:var(--warn); border-radius:12px; padding:12px 14px; font-weight:700; margin:12px 0}
@@ -251,53 +255,14 @@ td.r,th.r{text-align:right}
 @media (min-width:800px){#toast{bottom:30px}}
 </style>
 
-<script>
-/* =====================================================================
-   KONFIGURATION  –  hier Produkte, Preise, Pfand und Passwort anpassen
-   =====================================================================
-   Diese Werte gelten als Standard auf allen Geräten.
-   Preise in Euro mit Punkt, z. B. 3.50
-   Nach einer Änderung hier "version" um 1 erhöhen, damit Geräte, auf denen
-   Preise lokal im Admin-Bereich geändert wurden, die neuen Standardwerte übernehmen.
-   ===================================================================== */
-window.KASSE_KONFIG = {
-  version: 1,
+<script src="konfiguration.js"></script>
 
-  /* Kategorien in der Reihenfolge der Anzeige */
-  kategorien: ['Getränke', 'Speisen'],
-
-  /* Pfandarten:  [Name, Betrag in €] */
-  pfand: [
-    ['Tasse',   3.00],
-    ['Flasche', 3.00]
-  ],
-
-  /* Produkte:  [Name, Preis in €, Kategorie, Pfand ('' = kein Pfand), Icon]
-     Kategorie und Pfand müssen oben genauso geschrieben sein. */
-  produkte: [
-    ['Glühwein',          4.00, 'Getränke', 'Tasse',   '🍷'],
-    ['Teepunsch',         3.00, 'Getränke', 'Tasse',   '☕'],
-    ['Bier',              3.50, 'Getränke', 'Flasche', '🍺'],
-    ['Crêpe Zimt-Zucker', 3.50, 'Speisen',  '',        '🥞'],
-    ['Crêpe Nutella',     4.00, 'Speisen',  '',        '🥞'],
-    ['Crêpe Speck-Käse',  4.50, 'Speisen',  '',        '🥞']
-  ],
-
-  /* Admin-Passwort: Es steht nicht im Klartext hier, nur als Hash.
-     Aktuelles Passwort: 1121  (bitte ändern!)
-     Neuen Hash erzeugen: Admin-Bereich > Kasse > "Passwort ändern",
-     die angezeigte Zeile hier einsetzen. */
-  adminSalt: 'jf-leutkirch',
-  adminHash: 'd58cc63c686d1c9ab24f20ebe3ceae38ec19580ad5201072a93a5181b335e760'
-};
-</script>
-
-<style>html{color-scheme:light}body{margin:0}[hidden]{display:none!important}:root:not([data-theme="light"]){}</style>
+<style>html{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style>
 </head>
 <body>
 <header class="hdr">
   <div class="hdr-row wrap">
-    <h1>Jugendfeuerwehr Leutkirch<small>Weihnachtsmarkt · Kasse</small></h1>
+    <h1><span id="hdrTitle">Kasse</span><small id="hdrSub"></small></h1>
     <button class="icon-btn" id="themeBtn" data-act="theme" aria-label="Hell oder dunkel umschalten">🌙</button>
     <button class="icon-btn" data-act="admin-open" aria-label="Admin-Bereich">⚙️</button>
   </div>
@@ -312,14 +277,20 @@ window.KASSE_KONFIG = {
 
   <div class="backdrop" id="backdrop" data-act="sheet-close"></div>
   <aside class="order" id="order" aria-label="Aktuelle Bestellung">
-    <button class="order-bar" id="orderBar" data-act="sheet-toggle" aria-expanded="false" aria-label="Bestellung ein- oder ausklappen">
-      <span class="b-left"><span class="b-label" id="barLabel">Zu zahlen</span><span class="b-info" id="barInfo">Noch nichts ausgewählt</span><span class="b-change" id="barChange"></span></span>
-      <span class="b-total num" id="barTotal">0,00 €</span>
-      <span class="chev" aria-hidden="true">▲</span>
-    </button>
+    <div class="order-bar" id="orderBar">
+      <button class="bar-toggle" id="barToggle" data-act="sheet-toggle" aria-expanded="false" aria-label="Bestellung ein- oder ausklappen">
+        <span class="b-left"><span class="b-label" id="barLabel">Zu zahlen</span><span class="b-info" id="barInfo">Noch nichts ausgewählt</span><span class="b-change" id="barChange"></span></span>
+        <span class="b-total num" id="barTotal">0,00 €</span>
+        <span class="chev" aria-hidden="true">▲</span>
+      </button>
+      <button class="bar-clear" id="barClear" data-act="reset" aria-label="Warenkorb leeren"><span aria-hidden="true">🗑</span>Leeren</button>
+    </div>
 
     <div class="hero" id="hero">
-      <div class="h-label" id="heroLabel">Zu zahlen</div>
+      <div class="h-top">
+        <div class="h-label" id="heroLabel">Zu zahlen</div>
+        <button class="hero-clear" id="heroClear" data-act="reset" aria-label="Warenkorb leeren">🗑 Leeren</button>
+      </div>
       <div class="h-total num" id="heroTotal">0,00 €</div>
       <div class="h-sub" id="heroSub">Noch nichts ausgewählt</div>
     </div>
@@ -331,16 +302,8 @@ window.KASSE_KONFIG = {
       <div class="pay">
         <label for="received">Gegeben (bezahlter Betrag)</label>
         <div class="input-eur">
-          <input id="received" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00">
+          <input id="received" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0,00">
           <span>€</span>
-        </div>
-        <div class="quick" id="quick">
-          <button data-act="quick" data-amt="500">5 €</button>
-          <button data-act="quick" data-amt="1000">10 €</button>
-          <button data-act="quick" data-amt="2000">20 €</button>
-          <button data-act="quick" data-amt="5000">50 €</button>
-          <button data-act="quick" data-amt="10000">100 €</button>
-          <button class="exact" data-act="quick" data-amt="exact">Passend gezahlt</button>
         </div>
         <div class="result idle" id="result">
           <span class="r-label" id="resLabel">Rückgeld</span>
@@ -393,7 +356,13 @@ window.KASSE_KONFIG = {
 'use strict';
 
 /* ================= Helfer ================= */
-var K_CFG='kasse_jf_cfg_v5', K_LOG='kasse_jf_log_v4', K_ORD='kasse_jf_ord_v4', K_THEME='kasse_jf_theme';
+var KONF=window.KASSE_KONFIG||{};
+var ANL=KONF.anlaesse||{};
+var AKEY=(KONF.aktiverAnlass in ANL)?KONF.aktiverAnlass:Object.keys(ANL)[0];
+var AN=ANL[AKEY]||null;
+var SUF='_'+(AKEY||'x');
+var K_CFG='kasse_jf_cfg_v6'+SUF, K_LOG='kasse_jf_log_v6'+SUF, K_ORD='kasse_jf_ord_v6'+SUF, K_THEME='kasse_jf_theme', K_UI='kasse_jf_ui';
+var ANVER=AN?AN.version:0;
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var eur=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
@@ -426,13 +395,13 @@ function answer(v){
 }
 
 /* ================= Daten ================= */
-var KONF=window.KASSE_KONFIG||{};
 function defaults(){
+  if(!AN) return {cats:[],pfand:[],products:[]};
   var o={cats:[],pfand:[],products:[]}, cm={}, pm={};
   function addCat(n){n=String(n); if(!cm[n]){cm[n]='c'+(o.cats.length+1); o.cats.push({id:cm[n],name:n})} return cm[n]}
-  (KONF.kategorien||[]).forEach(addCat);
-  (KONF.pfand||[]).forEach(function(p,i){pm[p[0]]='p'+(i+1); o.pfand.push({id:'p'+(i+1),name:String(p[0]),cents:Math.round(Number(p[1])*100)||0})});
-  (KONF.produkte||[]).forEach(function(p,i){
+  (AN.kategorien||[]).forEach(addCat);
+  (AN.pfand||[]).forEach(function(p,i){pm[p[0]]='p'+(i+1); o.pfand.push({id:'p'+(i+1),name:String(p[0]),cents:Math.round(Number(p[1])*100)||0})});
+  (AN.produkte||[]).forEach(function(p,i){
     o.products.push({id:'a'+(i+1),name:String(p[0]),cents:Math.round(Number(p[1])*100)||0,
       catId:addCat(p[2]||'Sonstiges'),pfandId:(p[3]&&pm[p[3]])||null,icon:String(p[4]||'')});
   });
@@ -454,13 +423,13 @@ function normalize(d){
 var usingLocal=false;
 var DATA=(function(){
   var c=readLS(K_CFG);
-  if(c&&c.ver===KONF.version&&valid(c.data)){usingLocal=true; return normalize(c.data)}
+  if(c&&c.ver===ANVER&&valid(c.data)){usingLocal=true; return normalize(c.data)}
   return defaults();
 })();
 var LOG=readLS(K_LOG)||[];
 var order=readLS(K_ORD)||{items:{},ret:{},received:''};
 if(!order.items||!order.ret){order={items:{},ret:{},received:''}}
-function saveCache(){writeLS(K_CFG,{ver:KONF.version,data:DATA})}
+function saveCache(){writeLS(K_CFG,{ver:ANVER,data:DATA})}
 function saveLog(){writeLS(K_LOG,LOG)}
 function saveOrder(){writeLS(K_ORD,order)}
 
@@ -468,21 +437,38 @@ var prod=function(id){return DATA.products.find(function(p){return p.id===id})};
 var pfd=function(id){return DATA.pfand.find(function(p){return p.id===id})};
 var cat=function(id){return DATA.cats.find(function(c){return c.id===id})};
 
+var NP='~np';
+function keyBase(k){return k.slice(-3)===NP?k.slice(0,-3):k}
+function keyNp(k){return k.slice(-3)===NP}
 function sanitize(){
   DATA.products.forEach(function(p){
     if(!cat(p.catId)&&DATA.cats.length) p.catId=DATA.cats[0].id;
     if(p.pfandId&&!pfd(p.pfandId)) p.pfandId=null;
   });
-  Object.keys(order.items).forEach(function(id){if(!prod(id)||!(order.items[id]>0)) delete order.items[id]});
+  Object.keys(order.items).forEach(function(id){var p=prod(keyBase(id)); if(!p||(keyNp(id)&&!p.pfandId)||!(order.items[id]>0)) delete order.items[id]});
   Object.keys(order.ret).forEach(function(id){if(!pfd(id)||!(order.ret[id]>0)) delete order.ret[id]});
 }
 
 /* ================= Status & Admin-Zugang ================= */
 var isAdmin=false;
+var wakeLock=null;
 function renderSync(){
   $('#sync').innerHTML='<span class="dot '+(usingLocal?'stale':'live')+'"></span><span>'+
-    (usingLocal?'Lokal geänderte Preise auf diesem Gerät':'Standardpreise')+(isAdmin?' · Admin':'')+'</span>';
+    (usingLocal?'Lokal geänderte Preise auf diesem Gerät':'Standardpreise')+
+    (wakeLock?' · Display bleibt an':'')+(isAdmin?' · Admin':'')+'</span>';
 }
+/* Bildschirm anlassen, solange die Seite sichtbar ist (Wake Lock API) */
+async function keepAwake(){
+  if(wakeLock||!('wakeLock' in navigator)||document.visibilityState!=='visible') return;
+  try{
+    var l=await navigator.wakeLock.request('screen');
+    wakeLock=l;
+    l.addEventListener('release',function(){if(wakeLock===l){wakeLock=null; renderSync()}});
+    renderSync();
+  }catch(e){wakeLock=null}
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible') keepAwake()});
+document.addEventListener('pointerdown',function(){keepAwake()},{passive:true});
 function sha256(str){
   function rr(n,x){return (x>>>n)|(x<<(32-n))}
   var H=[],K=[],pc=0,comp={},i,j,c;
@@ -517,9 +503,9 @@ function tryLogin(){
 function calc(){
   var r={articles:0,pfOut:0,pfIn:0,count:0,retCount:0,outQty:{},total:0};
   Object.keys(order.items).forEach(function(id){
-    var q=order.items[id], p=prod(id); if(!p) return;
+    var q=order.items[id], p=prod(keyBase(id)); if(!p) return;
     r.articles+=p.cents*q; r.count+=q;
-    var pf=p.pfandId&&pfd(p.pfandId);
+    var pf=!keyNp(id)&&p.pfandId&&pfd(p.pfandId);
     if(pf){r.pfOut+=pf.cents*q; r.outQty[pf.id]=(r.outQty[pf.id]||0)+q}
   });
   Object.keys(order.ret).forEach(function(id){
@@ -554,6 +540,7 @@ function tileHtml(p){
       '<span class="pr num">'+fmt(p.cents)+'</span>'+
       (pf?'<span class="pftag">+ '+fmt(pf.cents)+' Pfand</span>':'')+
     '</button>'+
+    (pf?'<button class="tile-np" data-act="addnp" data-id="'+id+'" aria-label="'+esc(p.name)+' ohne Pfand">ohne Pfand<span class="np-count" hidden></span></button>':'')+
     '<button class="tile-minus" data-act="sub" data-id="'+id+'" aria-label="Eins weniger" hidden>−</button>'+
   '</div>';
 }
@@ -569,6 +556,10 @@ function retTileHtml(pf){
     '<button class="tile-minus" data-act="rsub" data-id="'+id+'" aria-label="Eins weniger" hidden>−</button>'+
   '</div>';
 }
+function chipsOn(){
+  var u=readLS(K_UI)||{};
+  return typeof u.chips==='boolean'?u.chips:KONF.schnellauswahl!==false;
+}
 function renderMenu(){
   var h='',ch='';
   DATA.cats.forEach(function(c){
@@ -581,17 +572,20 @@ function renderMenu(){
     ch+='<button class="chip" data-act="jump" data-target="sec-pfand">Pfandrückgabe</button>';
     h+='<section id="sec-pfand"><h2>Pfandrückgabe</h2><div class="grid">'+DATA.pfand.map(retTileHtml).join('')+'</div></section>';
   }
-  if(!DATA.products.length) h='<div class="empty">Noch keine Produkte angelegt. Im Admin-Bereich hinzufügen.</div>'+h;
-  $('#menu').innerHTML=h; $('#chips').innerHTML=ch;
+  if(!AN) h='<div class="empty">Die Datei konfiguration.js wurde nicht gefunden oder enthält keinen gültigen Anlass.<br>Sie muss im selben Ordner wie index.html liegen.</div>';
+  else if(!DATA.products.length) h='<div class="empty">Noch keine Produkte angelegt. Im Admin-Bereich hinzufügen.</div>'+h;
+  $('#menu').innerHTML=h; $('#chips').innerHTML=ch; $('#chips').hidden=!(ch&&chipsOn());
   updateBadges();
 }
 function updateBadges(){
-  $$('.tile[data-pid]').forEach(function(t){setBadge(t,order.items[t.dataset.pid]||0)});
+  $$('.tile[data-pid]').forEach(function(t){setBadge(t,order.items[t.dataset.pid]||0,order.items[t.dataset.pid+NP]||0)});
   $$('.tile[data-rid]').forEach(function(t){setBadge(t,order.ret[t.dataset.rid]||0)});
 }
-function setBadge(t,q){
-  var b=$('.badge',t), m=$('.tile-minus',t);
-  b.textContent=q; b.hidden=q<=0; m.hidden=q<=0; t.classList.toggle('active',q>0);
+function setBadge(t,q,qnp){
+  var b=$('.badge',t), m=$('.tile-minus',t), n=$('.tile-np',t), nc=n&&$('.np-count',n);
+  qnp=qnp||0;
+  b.textContent=q; b.hidden=q<=0; if(m) m.hidden=q<=0; t.classList.toggle('active',q>0||qnp>0);
+  if(n){n.classList.toggle('has',qnp>0); nc.textContent=qnp; nc.hidden=qnp<=0}
 }
 function pop(el){if(!el) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop')}
 
@@ -611,9 +605,9 @@ function renderOrder(){
   h+='<div class="sec-h">Artikel</div>';
   if(!ids.length) h+='<div class="hint">Noch nichts ausgewählt. Artikel antippen.</div>';
   ids.forEach(function(id){
-    var p=prod(id), q=order.items[id];
-    h+='<div class="line"><div class="l-name">'+esc((p.icon?p.icon+' ':'')+p.name)+'</div><div class="l-sum num">'+fmt(p.cents*q)+'</div>'+
-       '<div class="l-sub num">'+fmt(p.cents)+' je Stück</div>'+stepper('add','sub',id,q)+'</div>';
+    var p=prod(keyBase(id)), q=order.items[id], np=keyNp(id);
+    h+='<div class="line"><div class="l-name">'+esc((p.icon?p.icon+' ':'')+p.name+(np?' (ohne Pfand)':''))+'</div><div class="l-sum num">'+fmt(p.cents*q)+'</div>'+
+       '<div class="l-sub num">'+fmt(p.cents)+' je Stück'+(np?' · ohne Pfand':'')+'</div>'+stepper('add','sub',id,q)+'</div>';
   });
 
   if(DATA.pfand.length){
@@ -651,7 +645,8 @@ function renderOrder(){
   $('#barLabel').textContent=neg?'Auszahlen':'Zu zahlen';
   $('#barTotal').textContent=fmt(abs);
   $('#barInfo').textContent=info;
-  $('#finishBtn').disabled=!(c.count||c.retCount);
+  var empty=!(c.count||c.retCount);
+  $('#finishBtn').disabled=empty; $('#heroClear').disabled=empty; $('#barClear').disabled=empty;
   updateBadges();
   renderPay(c);
 }
@@ -678,7 +673,7 @@ function resetOrder(silent){
 }
 function finish(){
   var c=calc(); if(!(c.count||c.retCount)) return;
-  var items=Object.keys(order.items).map(function(id){var p=prod(id);return {name:p.name,qty:order.items[id],cents:p.cents}});
+  var items=Object.keys(order.items).map(function(id){var p=prod(keyBase(id));return {name:p.name+(keyNp(id)?' (ohne Pfand)':''),qty:order.items[id],cents:p.cents}});
   var outQty={},inQty={};
   Object.keys(c.outQty).forEach(function(id){outQty[pfd(id).name]=c.outQty[id]});
   Object.keys(order.ret).forEach(function(id){inQty[pfd(id).name]=order.ret[id]});
@@ -687,8 +682,8 @@ function finish(){
   var msg='Verbucht: '+fmt(c.total);
   resetOrder(true); toast(msg+' ✔'); buzz(); closeSheet();
 }
-function openSheet(){$('#order').classList.add('open'); $('#backdrop').classList.add('show'); $('#orderBar').setAttribute('aria-expanded','true')}
-function closeSheet(){$('#order').classList.remove('open'); $('#backdrop').classList.remove('show'); $('#orderBar').setAttribute('aria-expanded','false')}
+function openSheet(){$('#order').classList.add('open'); $('#backdrop').classList.add('show'); $('#barToggle').setAttribute('aria-expanded','true')}
+function closeSheet(){$('#order').classList.remove('open'); $('#backdrop').classList.remove('show'); $('#barToggle').setAttribute('aria-expanded','false')}
 
 /* ================= Admin ================= */
 var adminTab='products';
@@ -761,7 +756,9 @@ function tabPfand(){
   return h;
 }
 function tabCats(){
-  var h='<div class="card"><h3>Neue Kategorie</h3><div class="erow one">'+
+  var h='<div class="card"><h3>Anzeige</h3><label class="switch"><input type="checkbox" id="chipsToggle"'+(chipsOn()?' checked':'')+'>'+
+    '<span>Schnellauswahl oben anzeigen (Kategorien und Pfandrückgabe). Bei kleinem Sortiment besser ausblenden. Gilt nur für dieses Gerät.</span></label></div>';
+  h+='<div class="card"><h3>Neue Kategorie</h3><div class="erow one">'+
     '<label class="f full">Name<input id="nc-name" placeholder="z. B. Süßes"></label>'+
     '<div class="f-act"><button class="btn" data-act="c-add">Hinzufügen</button></div></div></div>';
   DATA.cats.forEach(function(c,i){
@@ -802,12 +799,12 @@ function tabKasse(){
       inames.sort(function(a,b){return s.items[b]-s.items[a]}).map(function(n){return '<tr><td>'+esc(n)+'</td><td class="r num"><b>'+s.items[n]+'×</b></td></tr>'}).join('')+'</table></div></div>';
   } else h+='<div class="card note">Noch keine abgeschlossenen Bestellungen. Mit „Abschließen“ wird eine Bestellung hier verbucht.</div>';
   h+='<div class="card"><h3>Preise dieses Geräts</h3>'+
-    '<p class="note" style="margin-top:0">Änderungen im Admin-Bereich gelten nur auf diesem Gerät. Für alle Geräte dauerhaft ändern: Standardwerte oben in der HTML-Datei anpassen.</p>'+
+    '<p class="note" style="margin-top:0">Änderungen im Admin-Bereich gelten nur auf diesem Gerät. Für alle Geräte dauerhaft ändern: Standardwerte in der Datei konfiguration.js anpassen.</p>'+
     '<div class="row-btns">'+
     '<button class="btn ghost" data-act="defaults">Auf Standardwerte zurücksetzen</button>'+
     '<button class="btn red" data-act="log-reset">Kassenabschluss löschen</button></div></div>';
   h+='<div class="card"><h3>Passwort ändern</h3>'+
-    '<p class="note" style="margin-top:0">Neues Passwort eingeben, Hash erzeugen und die Zeile <b>adminHash</b> in der HTML-Datei (Bereich KONFIGURATION) ersetzen.</p>'+
+    '<p class="note" style="margin-top:0">Neues Passwort eingeben, Hash erzeugen und die Zeile <b>adminHash</b> in der Datei konfiguration.js ersetzen.</p>'+
     '<div class="erow one"><label class="f full">Neues Passwort<input id="newPw" type="text" autocomplete="off"></label>'+
     '<div class="f-act"><button class="btn" data-act="hash-make">Hash erzeugen</button></div></div>'+
     '<p class="note" id="hashOut" style="user-select:all;overflow-wrap:anywhere;font-family:monospace"></p></div>';
@@ -825,7 +822,11 @@ function changed(reAdmin){
 }
 
 $('#adminContent').addEventListener('change',function(e){
-  var t=e.target; if(!isAdmin||!t.dataset||!t.dataset.edit) return;
+  var t=e.target;
+  if(isAdmin&&t.id==='chipsToggle'){
+    var u=readLS(K_UI)||{}; u.chips=t.checked; writeLS(K_UI,u); renderMenu(); return;
+  }
+  if(!isAdmin||!t.dataset||!t.dataset.edit) return;
   var k=t.dataset.kind, id=t.dataset.id, f=t.dataset.edit, v=t.value;
   if(k==='prod'){
     var p=prod(id); if(!p) return;
@@ -850,7 +851,8 @@ document.addEventListener('click',async function(e){
   var t=e.target.closest('[data-act]'); if(!t) return;
   var a=t.dataset.act, id=t.dataset.id;
   switch(a){
-    case 'add': inc(order.items,id,1); buzz(); pop($('.tile[data-pid="'+id+'"]')); break;
+    case 'add': inc(order.items,id,1); buzz(); pop($('.tile[data-pid="'+keyBase(id)+'"]')); break;
+    case 'addnp': inc(order.items,id+NP,1); buzz(); pop($('.tile[data-pid="'+id+'"]')); break;
     case 'sub': inc(order.items,id,-1); break;
     case 'radd': inc(order.ret,id,1); buzz(); pop($('.tile[data-rid="'+id+'"]')); break;
     case 'rsub': inc(order.ret,id,-1); break;
@@ -861,9 +863,6 @@ document.addEventListener('click',async function(e){
       try{localStorage.setItem(K_THEME,n)}catch(_){} break;
     case 'sheet-toggle': $('#order').classList.contains('open')?closeSheet():openSheet(); break;
     case 'sheet-close': closeSheet(); break;
-    case 'quick':
-      var amt=t.dataset.amt==='exact'?Math.max(0,calc().total):Number(t.dataset.amt);
-      order.received=centsToInput(amt); $('#received').value=order.received; saveOrder(); renderPay(); break;
     case 'reset':
       var c=calc();
       if((c.count||c.retCount)&&!(await ask('Aktuelle Bestellung wirklich leeren?','Leeren'))) break;
@@ -931,9 +930,27 @@ $('#dlgYes').addEventListener('click',function(){answer(true)});
 $('#dlgNo').addEventListener('click',function(){answer(false)});
 
 $('#received').addEventListener('input',function(e){order.received=e.target.value; saveOrder(); renderPay()});
-$('#received').addEventListener('focus',function(e){e.target.select()});
+var mqPhone=window.matchMedia('(max-width:799.98px)');
+/* Beim Antippen des Feldes den Zahlungsbereich nach oben schieben, damit Tastatur nichts überdeckt.
+   Der Layout-Zustand bleibt dabei unverändert, damit Schaltflächen beim Schließen der Tastatur nicht springen. */
+$('#received').addEventListener('focus',function(e){
+  e.target.select();
+  if(!mqPhone.matches) return;
+  setTimeout(function(){
+    var body=$('#orderBody'), pay=$('.pay');
+    body.scrollTop+=pay.getBoundingClientRect().top-body.getBoundingClientRect().top-6;
+  },300);
+});
+function vvUpdate(){
+  var v=window.visualViewport; if(!v) return;
+  var st=document.documentElement.style;
+  st.setProperty('--kb',Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop))+'px');
+  st.setProperty('--vvh',Math.round(v.height)+'px');
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',vvUpdate); visualViewport.addEventListener('scroll',vvUpdate); vvUpdate()}
 document.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&e.target.id==='adminPw'){tryLogin(); return}
+  if(e.key==='Enter'&&e.target.id==='received'){e.target.blur(); return}
   if(e.key!=='Escape') return;
   if($('#dlg').classList.contains('open')) answer(false);
   else if($('#modal').classList.contains('open')) closeAdmin();
@@ -946,7 +963,11 @@ sanitize();
 renderMenu(); renderOrder();
 $('#received').value=order.received||'';
 renderPay();
+$('#hdrTitle').textContent=KONF.verein||'Kasse';
+$('#hdrSub').textContent=(AN&&AN.name?AN.name+' · ':'')+'Kasse';
+document.title='Kasse '+(AN&&AN.name?AN.name:'');
 renderSync();
+keepAwake();
 })();
 </script>
 </body>
